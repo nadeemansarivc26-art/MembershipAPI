@@ -1,6 +1,7 @@
 ﻿using Membership.Domain.Entities;
 using Membership.Domain.Interfaces;
 using Membership.Infrastructure.Data;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 
 namespace Membership.Infrastructure.Repositories
@@ -34,12 +35,40 @@ namespace Membership.Infrastructure.Repositories
             await _context.SaveChangesAsync();
         }
         // ✅ New method to upload/update profile photo
-        public async Task<User?> UploadProfilePhotoAsync(Guid userId, string photoPath)
+        public async Task<User?> UploadProfilePhotoAsync(User user, IFormFile formFile)
         {
-            var user = await _dbSet.FirstOrDefaultAsync(u => u.Id == userId);
-            if (user == null) return null;
 
-            user.FilePath = photoPath;
+            var rootPath = Directory.GetCurrentDirectory();
+
+            // Folder path
+            var folderPath = Path.Combine(rootPath, "wwwroot", "Membership", "ProfilePics");
+
+            // Create directory if it does not exist
+            if (!Directory.Exists(folderPath))
+            {
+                Directory.CreateDirectory(folderPath);
+            }
+
+            //var allowedExtensions = new[] { ".jpg", ".jpeg", ".png",".Gif", ".Icon", ".tif", ".tiff", ".wmf" };
+            //var ext = Path.GetExtension(formFile.FileName).ToLower();
+
+            //if (!allowedExtensions.Contains(ext))
+            //    return BadRequest("Invalid file type");
+
+            if (System.IO.File.Exists(user.FilePath))
+            {
+                System.IO.File.Delete(user.FilePath);
+            }
+
+            var filePath = Path.Combine(folderPath, $"{user.Id}_{formFile.FileName}");
+
+            // Save file in project solution
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await formFile.CopyToAsync(stream);
+            }
+
+            user.FilePath = filePath;
             _dbSet.Update(user);
             await _context.SaveChangesAsync();
 

@@ -1,4 +1,5 @@
 ﻿using Azure.Core;
+using Membership.Application.DTOs;
 using Membership.Application.DTOs.Member;
 using Membership.Application.Interfaces;
 using Membership.Domain.Entities;
@@ -163,13 +164,13 @@ namespace Membership.Application.Services
             await _userRepository.UpdateUserAsync(user);
             return true;
         }
-        public async Task<User?> UploadProfilePhotoAsync(string email, string photoPath)
+        public async Task<User?> UploadProfilePhotoAsync(UploadImageRequestDto requestDto)
         {
             //Guid userId,
-            var user = await _userRepository.GetByEmailAsync(email);
+            var user = await _userRepository.GetByEmailAsync(requestDto.Email);
             if (user == null) return null;
-            Guid userId = user.Id;
-            return await _userRepository.UploadProfilePhotoAsync(userId, photoPath);
+
+            return await _userRepository.UploadProfilePhotoAsync(user, requestDto.ImageFile);
         }
 
 

@@ -1,0 +1,6 @@
+@MembershipManagement_HostAddress = http://localhost:5250
+
+GET {{MembershipManagement_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
