@@ -12,7 +12,6 @@ namespace Membership.API.Controllers
         private readonly ILocationMasterService _locationMasterService;
         public PrerequisitesController(IPrerequisiteMasterService memberCategoryMasterService, ILocationMasterService countryDetailsService)
         {
-
             _memberCategoryService = memberCategoryMasterService;
             _locationMasterService = countryDetailsService;
         }
